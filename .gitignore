@@ -1,0 +1,6 @@
+# Compiled output (the jar is published as a GitHub Release instead)
+build/
+# macOS / IDE files
+.DS_Store
+.idea/
+*.iml

@@ -1,0 +1,6 @@
+# Keep line endings right on every OS (Windows batch files need CRLF, shell scripts need LF).
+*.bat text eol=crlf
+*.sh  text eol=lf
+*.kt  text eol=lf
+*.md  text eol=lf
+*.jar binary

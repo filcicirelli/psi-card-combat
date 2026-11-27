@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" role="img" aria-label="Placeholder for the team photo">
+  <rect x="1" y="1" width="898" height="418" rx="18" fill="#eef1f5" stroke="#9aa5b1" stroke-width="2" stroke-dasharray="10 8"/>
+  <g fill="#c3cad3">
+    <circle cx="225" cy="150" r="58"/>
+    <path d="M125 330 q100 -150 200 0 z"/>
+    <circle cx="450" cy="150" r="58"/>
+    <path d="M350 330 q100 -150 200 0 z"/>
+    <circle cx="675" cy="150" r="58"/>
+    <path d="M575 330 q100 -150 200 0 z"/>
+  </g>
+  <g font-family="Helvetica, Arial, sans-serif" text-anchor="middle" fill="#3e4c59">
+    <text x="225" y="370" font-size="22" font-weight="bold">Name Surname</text>
+    <text x="450" y="370" font-size="22" font-weight="bold">Name Surname</text>
+    <text x="675" y="370" font-size="22" font-weight="bold">Name Surname</text>
+    <text x="450" y="45" font-size="20">Team photo goes here (wiki/images/team.jpg)</text>
+  </g>
+</svg>
