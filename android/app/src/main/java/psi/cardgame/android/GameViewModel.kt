@@ -1,48 +1,18 @@
 /*
  * =================================================================================================
- *  GameViewModel.kt  -  the logic of the Android app (no drawing here)     Presented by: Franco
+ *  GameViewModel.kt  -  the logic of the Android app (no drawing here)         Presented by: Franco
  * =================================================================================================
- *  WHAT IT IS
- *    It connects the game engine and the agents to the screens. In the app nobody plays by hand:
- *    two agents (agentA and agentB) play and the user watches. The screens (GameScreens.kt) only
- *    READ the variables below and CALL the functions when a button is pressed.
- *    A ViewModel survives the rotation of the phone, so nothing is lost when the screen turns.
+ *  It connects the engine and the agents to the screens. In the app nobody plays by hand: two
+ *  agents (agentA and agentB) play and the user watches. The screens (GameScreens.kt) only READ
+ *  the variables below and CALL the functions when a button is pressed.
+ *  A ViewModel survives the rotation of the phone, so nothing is lost when the screen turns.
  *
- *  STATE READ BY THE SCREENS  (`by mutableStateOf`: when the value changes, the screen redraws)
- *    screen           which screen is shown: MENU, WATCH, SIMULATION or TOURNAMENT
- *    agentA, agentB   the names of the two agents chosen in the menu
- *    table            the game being watched, copied after every move (null = no game)
- *    result           e.g. "Heuristic wins (knockout)"; null while the game is running
- *    paused           true when the automatic play is paused
- *    log              the "What happened" list: one LogLine per move, with its reason ("why")
- *    busy             true while many games are being computed
- *    requestedGames   how many games are being computed
- *    simulation, tournament   the results of "Play 100 games" and "Tournament"
- *
- *  PRIVATE VARIABLES
- *    game, players, names   the game being watched, its two agents and their names on screen
- *    autoplay               the coroutine that plays one move every MOVE_PAUSE_MS milliseconds
- *    work                   the coroutine that computes the statistics or the tournament
- *
- *  FUNCTIONS CALLED BY THE BUTTONS
- *    watchGame()                             a new game between agentA and agentB
- *    togglePause(), nextMove(), playToEnd()  control the game being watched
- *    openSimulation(), runSimulation(games)  many games without pauses: the statistics
- *    openTournament(), runTournamentOf(n)    every agent against every other agent
- *    backToMenu()                            stops everything and shows the menu
- *  PRIVATE FUNCTIONS
- *    startAutoplay()      a loop: wait, play one move, until the game is over
- *    playOneMove()        the loop of Match.play(), ONE move at a time:
- *                         players[p].chooseAction(game.view(p)), then game.apply(action)
- *    update()             copies the state of the game into `table` (and `result` at the end)
- *    describe(), effectOf()   turn a GameEvent into one line of the "What happened" list
- *
- *  KOTLIN / ANDROID NOTES
- *    coroutine              code that can wait (delay) without blocking the app.
- *                           viewModelScope.launch { ... } starts one, job.cancel() stops it.
- *    Dispatchers.Default    a background thread: thousands of games are played there, so the
- *                           screen does not freeze; withContext(...) returns their result.
- *    val g = game ?: return    means "if there is no game, stop here".
+ *  Kotlin / Android:
+ *    `by mutableStateOf(...)`  when the value changes, the screen redraws by itself
+ *    coroutine                 code that can wait (delay) without blocking the app:
+ *                              viewModelScope.launch { ... } starts one, job.cancel() stops it
+ *    Dispatchers.Default       a background thread for the many games: the screen does not freeze
+ *    val g = game ?: return    means "if there is no game, stop here"
  * =================================================================================================
  */
 package psi.cardgame.android
@@ -91,11 +61,12 @@ class GameViewModel : ViewModel() {
 
     // ---- Menu -----------------------------------------------------------------------------------
 
-    var screen by mutableStateOf(Screen.MENU)
+    var screen by mutableStateOf(Screen.MENU)            // which screen is shown
         private set
-    var agentA by mutableStateOf("heuristic")
+    var agentA by mutableStateOf("heuristic")            // the two agents chosen in the menu
     var agentB by mutableStateOf("aggressive")
 
+    /** Stops everything and shows the menu. */
     fun backToMenu() {
         autoplay?.cancel()
         work?.cancel()
@@ -109,18 +80,18 @@ class GameViewModel : ViewModel() {
 
     // ---- Watch one game -------------------------------------------------------------------------
 
-    var table by mutableStateOf<Table?>(null)
+    var table by mutableStateOf<Table?>(null)            // the game being watched, copied after every move
         private set
-    var result by mutableStateOf<String?>(null)
+    var result by mutableStateOf<String?>(null)          // e.g. "Heuristic wins (knockout)"; null while playing
         private set
     var paused by mutableStateOf(false)
         private set
-    val log = mutableStateListOf<LogLine>()
+    val log = mutableStateListOf<LogLine>()              // the "What happened" list
 
-    private var game: Game? = null
-    private var players: List<Agent> = emptyList()
-    private var names: List<String> = emptyList()
-    private var autoplay: Job? = null
+    private var game: Game? = null                       // the game being watched (null = none)
+    private var players: List<Agent> = emptyList()       // its two agents
+    private var names: List<String> = emptyList()        // their names on screen
+    private var autoplay: Job? = null                    // the coroutine that plays one move every 700 ms
 
     /** A new game between agentA and agentB. A coin toss decides who starts. */
     fun watchGame() {
@@ -140,6 +111,7 @@ class GameViewModel : ViewModel() {
         startAutoplay()
     }
 
+    /** The Pause / Play button. */
     fun togglePause() {
         val g = game ?: return
         if (g.isOver) return
@@ -159,6 +131,7 @@ class GameViewModel : ViewModel() {
         while (!g.isOver) playOneMove()
     }
 
+    /** A loop in a coroutine: wait 700 ms, play one move, until the game is over. */
     private fun startAutoplay() {
         autoplay?.cancel()
         val g = game ?: return
@@ -170,6 +143,7 @@ class GameViewModel : ViewModel() {
         }
     }
 
+    /** The loop of Match.play(), ONE move at a time: the agent on turn decides, the engine applies. */
     private fun playOneMove() {
         val g = game ?: return
         if (g.isOver) return
@@ -179,6 +153,7 @@ class GameViewModel : ViewModel() {
         update()
     }
 
+    /** Copies the state of the game into `table` (and `result` at the end): the screen redraws. */
     private fun update() {
         val g = game ?: return
         val seats = listOf(
@@ -189,6 +164,7 @@ class GameViewModel : ViewModel() {
         if (g.isOver) result = resultText(g)
     }
 
+    /** E.g. "Heuristic wins (knockout)", or a draw. */
     private fun resultText(g: Game): String {
         val winner = g.winner
         if (winner == null) return "Draw (same HP after ${GameConfig.MAX_ROUNDS} rounds)"
@@ -202,17 +178,18 @@ class GameViewModel : ViewModel() {
 
     // ---- Many games (statistics) and tournament -------------------------------------------------
 
-    var busy by mutableStateOf(false)
+    var busy by mutableStateOf(false)                    // true while games are being computed
         private set
-    var requestedGames by mutableStateOf(0)
+    var requestedGames by mutableStateOf(0)              // how many games are being computed
         private set
-    var simulation by mutableStateOf<SimulationReport?>(null)
+    var simulation by mutableStateOf<SimulationReport?>(null)      // the results of "Play 100 games"
         private set
-    var tournament by mutableStateOf<TournamentReport?>(null)
+    var tournament by mutableStateOf<TournamentReport?>(null)      // the results of "Tournament"
         private set
 
-    private var work: Job? = null
+    private var work: Job? = null                        // the coroutine that computes them
 
+    /** Opens the statistics screen and plays 100 games. */
     fun openSimulation() {
         autoplay?.cancel()
         simulation = null
@@ -220,6 +197,7 @@ class GameViewModel : ViewModel() {
         runSimulation(100)
     }
 
+    /** Opens the tournament screen: 100 games per pair. */
     fun openTournament() {
         autoplay?.cancel()
         tournament = null
@@ -227,7 +205,7 @@ class GameViewModel : ViewModel() {
         runTournamentOf(100)
     }
 
-    /** agentA and agentB play [games] games without pauses. A new random seed every time. */
+    /** agentA and agentB play [games] games without pauses, on a background thread. A new seed every time. */
     fun runSimulation(games: Int) {
         work?.cancel()
         busy = true
@@ -239,7 +217,7 @@ class GameViewModel : ViewModel() {
         }
     }
 
-    /** Every agent plays [gamesPerPair] games against every other agent. */
+    /** Every agent plays [gamesPerPair] games against every other agent, on a background thread. */
     fun runTournamentOf(gamesPerPair: Int) {
         work?.cancel()
         busy = true
@@ -253,6 +231,7 @@ class GameViewModel : ViewModel() {
 
     // ---- The "What happened" list ---------------------------------------------------------------
 
+    /** Turns a GameEvent into one line of the "What happened" list (with the reason of the agent). */
     private fun describe(g: Game, event: GameEvent) {
         when (event) {
             is GameEvent.TurnStarted ->

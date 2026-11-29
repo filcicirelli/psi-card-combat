@@ -1,51 +1,36 @@
 /*
  * =================================================================================================
- *  Actions.kt  -  what a player can do, and what can happen in a game     Presented by: Filippo
+ *  Actions.kt  -  what a player can do, and what can happen in a game           Presented by: Oskar
  * =================================================================================================
- *  WHAT IT IS
- *    The "vocabulary" shared by the engine, the agents and the user interfaces.
+ *  The "words" shared by the engine, the agents and the screens:
+ *    Action      the 4 things a player can do on its turn
+ *    EndReason   why a game ended
+ *    GameEvent   something that happened. The engine sends every event to its listeners
+ *                (the terminal narrator, the Android "What happened" list, the statistics).
  *
- *  TYPES
- *    Action      the 4 things a player can do during their turn:
- *                  PlayCard(handIndex)   pay for a card and use it (handIndex 0 = first card)
- *                  Refresh               pay 3 coins, throw the hand away, draw 4 new cards
- *                  EndTurn               pass the turn to the opponent
- *                  Surrender             give up (only the human player uses it)
- *
- *    EndReason   why a game ended: KNOCKOUT (someone reached 0 HP), ROUND_LIMIT (50 rounds were
- *                played), SURRENDER.
- *
- *    GameEvent   something that happened. The engine announces every event to its listeners:
- *                the terminal narrator, the Android "What happened" list and the statistics.
- *                  TurnStarted(player, round)
- *                  CardPlayed(player, card, absorbedByShield, hpDamage, shieldGained, healed)
- *                  HandRefreshed(player)
- *                  TurnEnded(player)
- *                  GameOver(winner, reason)            winner = null means a draw
- *                Events contain only public information: an opponent's hand is never revealed.
- *
- *  KOTLIN NOTE
- *    `sealed` means that the cases listed here are ALL the possible ones: a `when` on an Action
- *    must handle the 4 cases, and the compiler checks that none is forgotten.
- *    `data class` / `data object` get equals() and toString() for free, so we can write
- *    `action == Action.EndTurn` or `Action.PlayCard(2) in legalActions`.
+ *  Kotlin: `sealed` = the cases listed here are ALL the possible ones, so a `when` must handle
+ *          each of them (the compiler checks it).
+ *          `data class` / `data object` = equals() and toString() for free, so we can write
+ *          `action == Action.EndTurn` or `Action.PlayCard(2) in legalActions`.
  * =================================================================================================
  */
 package psi.cardgame.engine
 
 sealed interface Action {
-    data class PlayCard(val handIndex: Int) : Action
-    data object Refresh : Action
-    data object EndTurn : Action
-    data object Surrender : Action
+    data class PlayCard(val handIndex: Int) : Action    // pay for the card at this position and use it (0 = first)
+    data object Refresh : Action                         // pay 3 coins, throw the hand away, draw 4 new cards
+    data object EndTurn : Action                         // pass the turn to the opponent
+    data object Surrender : Action                       // give up (only the human player uses it)
 }
 
+/** KNOCKOUT = someone reached 0 HP, ROUND_LIMIT = 50 rounds were played, SURRENDER = someone gave up. */
 enum class EndReason { KNOCKOUT, ROUND_LIMIT, SURRENDER }
 
+/** Events contain only public information: the opponent's hand is never revealed. */
 sealed interface GameEvent {
     data class TurnStarted(val player: Int, val round: Int) : GameEvent
 
-    /** Only the fields of the card's type are filled in; the others stay 0. */
+    /** A card was played. Only the fields of its type are filled in; the others stay 0. */
     data class CardPlayed(
         val player: Int,
         val card: Card,
@@ -59,5 +44,5 @@ sealed interface GameEvent {
 
     data class TurnEnded(val player: Int) : GameEvent
 
-    data class GameOver(val winner: Int?, val reason: EndReason) : GameEvent
+    data class GameOver(val winner: Int?, val reason: EndReason) : GameEvent    // winner null = a draw
 }

@@ -1,33 +1,19 @@
 /*
  * =================================================================================================
- *  DefensiveAgent.kt  -  DEFENSIVE strategy ("turtle"): protect the HP first   Presented by: Oskar
+ *  DefensiveAgent.kt  -  DEFENSIVE strategy ("turtle"): protect the HP first  Presented by: Filippo
  * =================================================================================================
- *  WHAT IT IS
- *    It expects the worst case: the opponent spends all its coins on the most efficient attack
- *    cards (4.7 damage per coin). It keeps its shield above that threat and heals, and attacks
- *    only with the coins defense does not need. It wins by outlasting the opponent: shields are
- *    the cheapest cards per point, and after 50 rounds the player with more HP wins.
+ *  It expects the worst case: the opponent spends all its coins on the best attack cards
+ *  (4.7 damage per coin). It keeps its shield above that threat, heals, and attacks only with the
+ *  coins left. It wins by outlasting: after 50 rounds the player with more HP wins.
+ *  Rules, in order (the first one that applies decides):
  *
- *  PARAMETERS
- *    threatPerCoin   4.7   damage per enemy coin we expect (the best attack card: worst case)
- *    shieldMargin     10   extra shield points above the expected threat
- *
- *  RULES  (checked in this order; the first one that applies decides the action)
- *    1. LETHAL    the attack cards we can pay for knock the opponent out -> attack
- *    2. SHIELD    raise the shield to (threat + margin), at most 100
+ *    1. LETHAL    our attack cards can kill the opponent now -> attack
+ *    2. SHIELD    raise the shield to threat + 10 (at most 100)
  *    3. HEAL      heal the missing HP, without wasting healing
- *    4. REFRESH   the shield is still too low and there is no shield card -> look for one
- *    5. ATTACK    with the coins left, the attack cards with the most damage
+ *    4. REFRESH   shield still too low and no shield card -> look for one
+ *    5. ATTACK    with the coins left
  *    6. REFRESH   defense done and no attack card -> look for attack cards
- *                 (without this rule a hand full of useless cards would block the agent:
- *                 a bug we found with the bot vs bot simulations)
  *    7. END TURN
- *
- *  VARIABLES (inside chooseAction)
- *    attacks, shields, heals   positions of the cards of each type in the hand
- *    threat         damage the opponent could deal next turn (see expectedThreat in AgentTools)
- *    shieldGoal     the shield we want: threat + margin, at most 100
- *    missingShield  shield points still missing to reach the goal
  * =================================================================================================
  */
 package psi.cardgame.agents
@@ -38,12 +24,12 @@ import psi.cardgame.engine.GameConfig
 import psi.cardgame.engine.GameView
 
 class DefensiveAgent : Agent("Defensive") {
-    private val threatPerCoin = 4.7
-    private val shieldMargin = 10
+    private val threatPerCoin = 4.7      // worst case: the best attack card gives 4.7 damage per coin
+    private val shieldMargin = 10        // extra shield above the expected threat
 
     override fun chooseAction(view: GameView): Action {
         val hand = view.myHand
-        val attacks = positionsOfType(hand, CardType.ATTACK)
+        val attacks = positionsOfType(hand, CardType.ATTACK)       // positions of the cards of each type
         val shields = positionsOfType(hand, CardType.SHIELD)
         val heals = positionsOfType(hand, CardType.HEAL)
 
@@ -53,9 +39,9 @@ class DefensiveAgent : Agent("Defensive") {
 
         // Rule 2: SHIELD up to the worst-case threat + margin.
         // Only the points that fill the gap count, so the cheapest plan that covers it wins.
-        val threat = expectedThreat(view, threatPerCoin)
-        val shieldGoal = minOf(GameConfig.MAX_SHIELD, threat + shieldMargin)
-        val missingShield = shieldGoal - view.myShield
+        val threat = expectedThreat(view, threatPerCoin)                         // the opponent's possible damage
+        val shieldGoal = minOf(GameConfig.MAX_SHIELD, threat + shieldMargin)     // the shield we want
+        val missingShield = shieldGoal - view.myShield                           // what is missing to reach it
         if (missingShield > 0) {
             val plan = bestCombination(hand, shields, view.myCoins) { cards ->
                 minOf(missingShield, pointsOf(cards))
@@ -83,7 +69,8 @@ class DefensiveAgent : Agent("Defensive") {
         // Rule 5: ATTACK with the coins left
         if (attack.isNotEmpty()) return play(view, attack, "ATTACK: defense done, attacking with the coins left")
 
-        // Rule 6: REFRESH to find attack cards
+        // Rule 6: REFRESH to find attack cards (without it, a hand of useless cards blocked the agent:
+        // a bug found with the bot vs bot simulations)
         if (attacks.isEmpty() && canRefreshAndKeep(view, CardType.ATTACK.cheapestCost)) {
             return refresh("REFRESH: defense done, looking for attack cards")
         }

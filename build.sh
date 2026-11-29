@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Presented by: Filippo
+# Presented by: Oskar
 # Compiles the game into build/psi-card-game.jar (macOS / Linux). Needs Java 17+.
 # If the Kotlin compiler is missing, it is downloaded once into ../tools.
 set -euo pipefail

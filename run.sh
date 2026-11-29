@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Presented by: Filippo
+# Presented by: Oskar
 # Runs the game, rebuilding first if any source file changed. Examples:
 #   ./run.sh                     the menu
 #   ./run.sh play hard           play against the computer (easy, normal or hard)

@@ -1,5 +1,5 @@
 @echo off
-rem Runs the game on Windows (Presented by: Filippo), rebuilding first if a source file changed.
+rem Runs the game on Windows (Presented by: Oskar), rebuilding first if a source file changed.
 rem Examples:
 rem   run.bat                      the menu (also works with a double click)
 rem   run.bat play hard            play against the computer (easy, normal or hard)

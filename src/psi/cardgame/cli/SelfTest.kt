@@ -1,29 +1,14 @@
 /*
  * =================================================================================================
- *  SelfTest.kt  -  automatic checks of the rules and of the agents          Presented by: Oskar
+ *  SelfTest.kt  -  32 automatic checks of the rules and of the agents         Presented by: Filippo
  * =================================================================================================
- *  WHAT IT IS
- *    32 automatic checks, run with ./run.sh test. They prove that the engine follows Rules.pdf
- *    (and our team choices) and that the agents decide as described. Every check prepares a
- *    situation, does one action, and compares the result with the expected one: PASS or FAIL.
- *
- *  GROUPS OF CHECKS
- *    engineChecks()     the rules: start of the game, attack against the shield, maximum shield
- *                       and HP, costs, refresh, cards kept in the hand, knockout, round limit,
- *                       surrender, and the drop chances measured on 200,000 random cards
- *    toolChecks()       the helpers of AgentTools.kt: 16 combinations, strongest attack, threat,
- *                       turns to wait
- *    decisionChecks()   single decisions of the agents in hand-made situations
- *                       (Heuristic: LETHAL, SURVIVE, SAVE; Strategist: FINISH, LAST TURN, SAVE)
+ *  Run with ./run.sh test. Each check prepares a situation, does one action and compares the
+ *  result with the expected one: PASS or FAIL.
+ *    engineChecks()     the rules of the engine, and the drop chances measured on 200,000 cards
+ *    toolChecks()       the helpers of AgentTools.kt (16 combinations, strongest attack, threat, ...)
+ *    decisionChecks()   single decisions in hand-made situations (Heuristic and Strategist)
  *    allAgentsCheck()   every agent against every agent, 20 games each (7 x 7 x 20 = 980 games):
  *                       all must end normally, with no illegal action
- *
- *  HELPERS
- *    check(name, ok)    prints PASS or FAIL and counts the results (passed, failed)
- *    setup(hand, coins) a started game where player 0 is on turn with the given hand and coins
- *                       (it changes the state directly through Game.state(), only allowed in tests)
- *    viewOf(...)        a GameView built by hand: it tests one decision without playing a game
- *    run()              runs all the checks; returns true if all of them passed
  * =================================================================================================
  */
 package psi.cardgame.cli
@@ -53,11 +38,13 @@ object SelfTest {
     private var passed = 0
     private var failed = 0
 
+    /** Prints PASS or FAIL and counts the result. */
     private fun check(name: String, ok: Boolean) {
         if (ok) passed++ else failed++
         println("  ${if (ok) Ansi.green("PASS") else Ansi.red("FAIL")}  $name")
     }
 
+    /** A started game where player 0 is on turn with this hand and these coins (set directly: only in tests). */
     private fun setup(hand: List<Card>, coins: Int): Game {
         val game = Game(Random(7), firstPlayer = 0)
         game.start()
@@ -67,6 +54,7 @@ object SelfTest {
         return game
     }
 
+    /** A GameView built by hand: it tests one decision without playing a game. */
     private fun viewOf(
         hand: List<Card>,
         coins: Int,
@@ -90,6 +78,7 @@ object SelfTest {
         )
     }
 
+    /** Runs all the checks. True if all of them passed. */
     fun run(): Boolean {
         passed = 0
         failed = 0
@@ -109,6 +98,7 @@ object SelfTest {
         return failed == 0
     }
 
+    /** The rules of the engine. */
     private fun engineChecks() {
         val g = Game(Random(1), firstPlayer = 0)
         g.start()
@@ -185,6 +175,7 @@ object SelfTest {
         check("card types equally likely", typeCounts.all { count -> abs(100.0 * count / draws - 33.33) < 0.5 })
     }
 
+    /** The helpers of AgentTools.kt. */
     private fun toolChecks() {
         check("a hand of 4 cards has 16 combinations", allCombinations(listOf(0, 1, 2, 3)).size == 16)
 
@@ -198,6 +189,7 @@ object SelfTest {
         check("a card of 5 coins with 9 coins: no wait", turnsToAfford(5, 9) == 0)
     }
 
+    /** One decision of an agent, in a situation built by hand. */
     private fun decisionChecks() {
         val h = HeuristicAgent()
 
@@ -230,6 +222,7 @@ object SelfTest {
         check("strategist SAVE: keeps the coins on a normal turn", normal == Action.EndTurn && s3.lastReason.contains("SAVE"))
     }
 
+    /** 980 games between all the agents: every game ends, no illegal action. */
     private fun allAgentsCheck() {
         var finished = 0
         var illegal = 0

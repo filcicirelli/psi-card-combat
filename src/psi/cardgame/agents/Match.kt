@@ -1,32 +1,14 @@
 /*
  * =================================================================================================
- *  Match.kt  -  plays one whole game between two agents                     Presented by: Franco
+ *  Match.kt  -  plays one whole game between two agents                        Presented by: Franco
  * =================================================================================================
- *  WHAT IT IS
- *    The game loop of the terminal version and of the bot vs bot statistics: it asks the player
- *    whose turn it is for an action, gives it to the engine, and repeats until the game is over.
- *    While the game runs it listens to the GameEvents and counts what each player did.
- *
- *  CLASSES
- *    PlayerStats   what one player did in one game:
- *                    attackCards, shieldCards, healCards   cards played of each type
- *                    refreshes                             hand refreshes
- *                    coinsSpent                            coins spent on cards and refreshes
- *                    damageToShield, damageToHp            damage of our attacks absorbed by the
- *                                                          opponent's shield / that reached its HP
- *                    damageDealt                           the sum of the two above
- *                    shieldGained, hpHealed                shield and HP really gained (max 100)
- *    MatchResult   the result of one game: winner (0, 1 or null for a draw), reason (how it
- *                  ended), rounds, firstPlayer, finalHp of the two players, stats of the two
- *    Match         plays the game. agents[0] plays for player 0, agents[1] for player 1.
- *
- *  FUNCTIONS
- *    play()          starts the game, runs the loop, returns the MatchResult
- *    record(event)   (private) updates the PlayerStats after every event of the game
- *
- *  NOTE
- *    The agents never send illegal actions (the self-test plays 980 games to check it). If one
- *    did, game.apply() would stop the program with an error, so a bug cannot go unnoticed.
+ *  The game loop of the terminal and of the bot vs bot statistics: ask the player on turn for an
+ *  action, give it to the engine, repeat until the game is over. Meanwhile it listens to the game
+ *  events and counts what each player did.
+ *    PlayerStats   what one player did in one game: cards played, refreshes, coins, damage, ...
+ *    MatchResult   the result of one game: winner, how it ended, rounds, final HP, stats
+ *    Match         agents[0] plays for player 0, agents[1] for player 1; play() runs the game
+ *  An illegal action stops the program with an error (in game.apply), so a bug cannot go unnoticed.
  * =================================================================================================
  */
 package psi.cardgame.agents
@@ -37,23 +19,25 @@ import psi.cardgame.engine.Game
 import psi.cardgame.engine.GameConfig
 import psi.cardgame.engine.GameEvent
 
+/** What one player did in one game. */
 class PlayerStats {
-    var attackCards = 0
+    var attackCards = 0              // cards played of each type
     var shieldCards = 0
     var healCards = 0
     var refreshes = 0
-    var coinsSpent = 0
-    var damageToShield = 0
-    var damageToHp = 0
-    var shieldGained = 0
-    var hpHealed = 0
+    var coinsSpent = 0               // on cards and refreshes
+    var damageToShield = 0           // damage of our attacks stopped by the opponent's shield
+    var damageToHp = 0               // damage of our attacks that reached its HP
+    var shieldGained = 0             // shield really gained (it stops at 100)
+    var hpHealed = 0                 // HP really healed (they stop at 100)
 
-    val damageDealt: Int
+    val damageDealt: Int             // all the damage of our attacks
         get() = damageToShield + damageToHp
 }
 
+/** The result of one game. */
 class MatchResult(
-    val winner: Int?,
+    val winner: Int?,                // 0, 1, or null for a draw
     val reason: EndReason?,
     val rounds: Int,
     val firstPlayer: Int,
@@ -64,13 +48,14 @@ class MatchResult(
 class Match(private val game: Game, private val agents: List<Agent>) {
     private val stats = listOf(PlayerStats(), PlayerStats())
 
+    /** Runs the game until the end and returns the result. */
     fun play(): MatchResult {
-        game.addListener { event -> record(event) }
+        game.addListener { event -> record(event) }                       // count everything that happens
         game.start()
         while (!game.isOver) {
             val player = game.currentPlayer
-            val action = agents[player].chooseAction(game.view(player))
-            game.apply(action)
+            val action = agents[player].chooseAction(game.view(player))   // the agent decides from its view
+            game.apply(action)                                            // the engine applies the rules
         }
         return MatchResult(
             winner = game.winner,
@@ -82,6 +67,7 @@ class Match(private val game: Game, private val agents: List<Agent>) {
         )
     }
 
+    /** Updates the statistics after an event. */
     private fun record(event: GameEvent) {
         when (event) {
             is GameEvent.HandRefreshed -> {

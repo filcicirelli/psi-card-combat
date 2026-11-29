@@ -1,39 +1,18 @@
 /*
  * =================================================================================================
- *  SaverAgent.kt  -  SAVER strategy: save coins, then one huge attack turn   Presented by: Franco
+ *  SaverAgent.kt  -  SAVER strategy: save coins, then one huge attack turn     Presented by: Franco
  * =================================================================================================
- *  WHAT IT IS
- *    Rules.pdf suggests to "save resources over several turns to play higher rarity cards with a
- *    devastating impact". The Saver does not attack every turn: it keeps its coins until it has
- *    enough for a big attack turn (a "burst"), then spends everything at once.
- *    The idea: the opponent's shield can never go above 100, but coins can be saved without any
- *    limit, so one huge turn breaks through a shield that small attacks never get past.
+ *  Rules.pdf suggests to "save resources over several turns to play higher rarity cards". The Saver
+ *  keeps its coins until it has enough for one big attack turn (a "burst"), then spends everything.
+ *  The idea: the shield can never go above 100, but coins can be saved without any limit.
+ *  Rules, in order (the first one that applies decides):
  *
- *  PARAMETERS
- *    burstCoins      30   coins needed before starting a burst. The Strategist uses Int.MAX_VALUE
- *                         ("never"), so this Saver only saves and defends, and the Strategist
- *                         decides itself when to attack.
- *    safetyMargin    10   HP we want to keep after the opponent's expected attack (Strategist: 90)
- *    threatPerCoin  4.5   expected damage per coin of the opponent (as in HeuristicAgent)
- *
- *  MEMORY
- *    burstTurn     the turn in which the last burst started: the burst goes on until the end of
- *                  that turn, even when the coins fall below burstCoins. This is the only agent
- *                  (with the Strategist) that remembers something between two calls.
- *
- *  RULES  (checked in this order; the first one that applies decides the action)
- *    1. LETHAL    the attack cards we can pay for knock the opponent out -> attack
- *    2. SURVIVE   the opponent's expected attack would leave us below safetyMargin HP -> play the
- *                 cheapest shield/heal cards that cover the gap, or refresh to find some
- *                 (never during a burst: the burst is the best use of the coins)
- *    3. BURST     at least burstCoins coins, or a burst already started this turn -> attack with
- *                 everything, refreshing to find more attack cards
+ *    1. LETHAL    our attack cards can kill the opponent now -> attack
+ *    2. SURVIVE   the opponent's next attack would leave us under safetyMargin HP -> the cheapest
+ *                 shield/heal cards that cover the gap, or a refresh (never during a burst)
+ *    3. BURST     30+ coins, or a burst already started this turn -> attack with everything,
+ *                 refreshing to find more attack cards
  *    4. SAVE      otherwise keep the coins and end the turn
- *
- *  VARIABLES (inside chooseAction)
- *    attack              the strongest attack plan we can pay for now
- *    threat              damage the opponent could deal next turn
- *    missingProtection   shield + healing we still need to stay at safetyMargin HP
  * =================================================================================================
  */
 package psi.cardgame.agents
@@ -43,23 +22,24 @@ import psi.cardgame.engine.CardType
 import psi.cardgame.engine.GameView
 
 class SaverAgent(
-    private val burstCoins: Int = 30,
-    private val safetyMargin: Int = 10,
+    private val burstCoins: Int = 30,        // coins needed to start a burst (the Strategist gives Int.MAX_VALUE = never)
+    private val safetyMargin: Int = 10,      // HP to keep after the opponent's attack (the Strategist gives 90)
 ) : Agent("Saver") {
-    private val threatPerCoin = 4.5
-    private var burstTurn = -1
+    private val threatPerCoin = 4.5          // as in HeuristicAgent
+    private var burstTurn = -1               // MEMORY: the turn of the last burst, so that it lasts the whole turn
 
     override fun chooseAction(view: GameView): Action {
         val hand = view.myHand
+        // The strongest attack we can pay for now (used by rules 1 and 3)
         val attack = strongestAttack(hand, positionsOfType(hand, CardType.ATTACK), view.myCoins)
 
         // Rule 1: LETHAL
         if (isLethal(view, attack)) return play(view, attack, "LETHAL: this attack kills the opponent")
 
         // Rule 2: SURVIVE (never during a burst)
-        val burstRunning = burstTurn == view.turnNumber
-        val threat = expectedThreat(view, threatPerCoin)
-        val missingProtection = safetyMargin - hpAfterAttack(view, threat)
+        val burstRunning = burstTurn == view.turnNumber                        // a burst started this turn
+        val threat = expectedThreat(view, threatPerCoin)                        // the opponent's possible damage
+        val missingProtection = safetyMargin - hpAfterAttack(view, threat)      // shield + healing still needed
         if (!burstRunning && missingProtection > 0) {
             val shieldRoom = shieldRoom(view)
             val healRoom = missingHp(view)

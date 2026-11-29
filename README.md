@@ -40,8 +40,8 @@ Options: `--seed=N` (repeatable games), `--fast` (no delays), `--no-color` (plai
 
 **Documentation:** the [wiki](wiki/Home.md) explains how the AI decides ([Agent logic](wiki/Agent-Logic.md)),
 the seven strategies ([Strategies](wiki/Strategies.md)) and the bot vs bot mode ([Bot vs Bot](wiki/Bot-vs-Bot.md)).
-Every source file starts with a comment that explains what the file does, its main variables and
-functions, and who presents it ([TEAM.md](TEAM.md)).
+Every source file starts with a short comment that says what the file does and who presents it
+([TEAM.md](TEAM.md)), and every function has a one-line comment.
 `run.sh` / `run.bat` recompile when a source file has changed. `build.sh` / `build.bat` compile only.
 
 The compiled `build/psi-card-game.jar` contains the Kotlin runtime, so it also runs without
@@ -141,6 +141,7 @@ android/    Android app (Android Studio project), compiles engine/ and agents/ f
   app/src/main/java/psi/cardgame/android/     MainActivity.kt, GameViewModel.kt, GameScreens.kt
 wiki/       documentation (Home, Agent logic, Strategies, Bot vs Bot)
 TEAM.md     who presents which part of the code
+STUDY_GUIDE.pdf  what each member must remember for the presentation
 ```
 
 In the Android app (`GameViewModel.kt`), the player whose turn it is is always an agent: the app calls
@@ -220,14 +221,16 @@ default agent drops to 35%.
 
 ## Team: who presents what
 
-The code is divided among the three members with a similar amount of work and difficulty. Every file
-names its presenter in its first comment. Details, key ideas and likely questions: [TEAM.md](TEAM.md).
+The code is divided among the three members, in the order of the presentation. Oskar presents the
+simplest part; Filippo and Franco share the harder parts equally. Every file names its presenter in
+its first comment. Details, key ideas and likely questions: [TEAM.md](TEAM.md); a printable study guide
+for the presentation: [STUDY_GUIDE.pdf](STUDY_GUIDE.pdf).
 
 | Member | Part | Files |
 |---|---|---|
-| Filippo | the game: rules, engine, terminal, the two simplest agents | `engine/*`, `cli/Main.kt`, `cli/Console.kt`, `RandomAgent.kt`, `GreedyAgent.kt`, scripts |
-| Oskar | the AI: how an agent decides, the default AI, tests | `Agent.kt`, `AgentTools.kt`, `HeuristicAgent.kt`, `AggressiveAgent.kt`, `DefensiveAgent.kt`, `cli/SelfTest.kt` |
-| Franco | the best strategy, bot vs bot, Android app | `SaverAgent.kt`, `StrategistAgent.kt`, `Match.kt`, `Simulation.kt`, `android/` |
+| Oskar | the rules in code, the terminal, the two simplest agents | `GameConfig.kt`, `Cards.kt`, `Actions.kt`, `GameView.kt`, `cli/Console.kt`, `RandomAgent.kt`, `GreedyAgent.kt`, scripts |
+| Filippo | the engine and how the AI decides, tests | `Game.kt`, `Agent.kt`, `AgentTools.kt`, `HeuristicAgent.kt`, `AggressiveAgent.kt`, `DefensiveAgent.kt`, `cli/SelfTest.kt` |
+| Franco | the best strategy, bot vs bot, terminal commands, Android app | `SaverAgent.kt`, `StrategistAgent.kt`, `Match.kt`, `Simulation.kt`, `cli/Main.kt`, `android/` |
 
 ## Open point for the team: saving coins beats every other plan
 

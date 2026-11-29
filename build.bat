@@ -1,5 +1,5 @@
 @echo off
-rem Presented by: Filippo
+rem Presented by: Oskar
 rem Compiles the game into build\psi-card-game.jar (Windows). Needs Java 17+.
 rem If the Kotlin compiler is missing, it is downloaded once into ..\tools.
 setlocal

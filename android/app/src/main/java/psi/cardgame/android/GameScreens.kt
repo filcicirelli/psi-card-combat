@@ -1,43 +1,18 @@
 /*
  * =================================================================================================
- *  GameScreens.kt  -  what the Android app draws (Jetpack Compose)          Presented by: Franco
+ *  GameScreens.kt  -  what the Android app draws (Jetpack Compose)             Presented by: Franco
  * =================================================================================================
- *  WHAT IT IS
- *    The screens of the app. Each function marked @Composable describes a piece of the screen.
- *    Compose redraws it by itself every time a value it reads from GameViewModel changes, so
- *    here there is no game logic: we read model.xxx and call model.xxx() when a button is pressed.
- *
- *  SCREENS
- *    CardGameApp(model)        the whole app: the menu, or the screen chosen in the menu
- *                              (the phone's "back" button returns to the menu)
- *    MenuScreen(model)         choose Player A and Player B, then: Watch a game / Play 100 games /
- *                              Tournament / Rules of the game
- *    WatchScreen(model)        the two players with their cards, the buttons, "What happened"
- *    SimulationScreen(model)   many games between A and B: who won, how long, averages per game
- *    TournamentScreen(model)   every agent against every other agent: the ranking
- *    RulesDialog(onClose)      the rules and the card table, in a pop-up window
- *
- *  PIECES OF SCREEN
- *    AgentPicker      one button (chip) per agent, the chosen one is highlighted
- *    BigButton        a large button with a title and one line of explanation
- *    WatchControls    Pause / Play, Next move, To the end
- *    SeatPanel        one player: name, HP bar, shield, coins and the 4 cards
- *    SmallCard        one card (red attack, blue shield, green heal) with value and cost
- *    EventList        the "What happened" list, always scrolled to the last line
- *    CountButtons     buttons "10 games", "100 games", ...
- *    Busy, Section, PercentRow, ValueRow, StatRow, Note    small boxes and rows of text
- *
- *  HELPERS
- *    agentLabel(name)    "heuristic" -> "Heuristic"
- *    f1(x)               a number with one decimal and a dot, e.g. 19.3
- *    colorOf(type)       the colour of a card type
- *    hpColor(hp)         green above 2/3 of the HP, yellow above 1/3, red below
- *
- *  COMPOSE NOTES
- *    Column / Row        put their content one under the other / side by side
- *    Modifier            size, padding, borders... e.g. Modifier.fillMaxWidth().padding(8.dp)
- *    remember { mutableStateOf(false) }   a small value that only this screen remembers
- *                                         (here: whether the rules window is open)
+ *  Each @Composable function describes a piece of the screen. Compose redraws it by itself every
+ *  time a value it reads from GameViewModel changes. So there is no game logic here: we read
+ *  model.xxx, and call model.xxx() when a button is pressed.
+ *    CardGameApp        the whole app: the menu, or the screen chosen in the menu
+ *    MenuScreen         choose Player A and B, then Watch a game / Play 100 games / Tournament / Rules
+ *    WatchScreen        one game: the two players with their cards, the buttons, "What happened"
+ *    SimulationScreen   many games between A and B: who won, how long, averages per game
+ *    TournamentScreen   every agent against every other agent: the ranking
+ *    RulesDialog        the rules and the card table, in a pop-up window
+ *  Compose: Column / Row = one under the other / side by side. Modifier = size, padding, borders.
+ *           remember { mutableStateOf(false) } = a small value that only this screen remembers.
  * =================================================================================================
  */
 package psi.cardgame.android
@@ -100,6 +75,7 @@ import psi.cardgame.engine.GameConfig
 import psi.cardgame.engine.Rarity
 import java.util.Locale
 
+/** The whole app. The phone's "back" button returns to the menu. */
 @Composable
 fun CardGameApp(model: GameViewModel) {
     Surface(Modifier.fillMaxSize()) {
@@ -117,9 +93,10 @@ fun CardGameApp(model: GameViewModel) {
 
 // ---- Menu ---------------------------------------------------------------------------------------
 
+/** The menu: choose the two agents, then press a button. */
 @Composable
 fun MenuScreen(model: GameViewModel) {
-    var showRules by remember { mutableStateOf(false) }
+    var showRules by remember { mutableStateOf(false) }           // is the rules window open?
     val names = Agents.displayNames(agentLabel(model.agentA), agentLabel(model.agentB))
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
@@ -146,6 +123,7 @@ fun MenuScreen(model: GameViewModel) {
     if (showRules) RulesDialog(onClose = { showRules = false })
 }
 
+/** One chip per agent; the chosen one is highlighted, with its description below. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AgentPicker(title: String, selected: String, onSelect: (String) -> Unit) {
@@ -168,6 +146,7 @@ fun AgentPicker(title: String, selected: String, onSelect: (String) -> Unit) {
     }
 }
 
+/** A large button with a title and one line of explanation. */
 @Composable
 fun BigButton(title: String, description: String, onClick: () -> Unit) {
     Button(onClick = onClick, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
@@ -180,6 +159,7 @@ fun BigButton(title: String, description: String, onClick: () -> Unit) {
 
 // ---- Watch one game -----------------------------------------------------------------------------
 
+/** One game, move by move: the two players, the buttons and the "What happened" list. */
 @Composable
 fun WatchScreen(model: GameViewModel) {
     val table = model.table ?: return
@@ -221,6 +201,7 @@ fun WatchScreen(model: GameViewModel) {
     }
 }
 
+/** Pause / Play, Next move (only while paused), To the end. */
 @Composable
 fun WatchControls(model: GameViewModel) {
     val small = PaddingValues(horizontal = 8.dp)
@@ -237,7 +218,7 @@ fun WatchControls(model: GameViewModel) {
     }
 }
 
-/** A thick border shows whose turn it is. */
+/** One player: name, shield, coins, HP bar and the 4 cards. A thick border shows whose turn it is. */
 @Composable
 fun SeatPanel(seat: Seat, playing: Boolean) {
     val border = if (playing) {
@@ -269,7 +250,7 @@ fun SeatPanel(seat: Seat, playing: Boolean) {
     }
 }
 
-/** An empty place in the hand if [card] is null. */
+/** One card (red attack, blue shield, green heal) with value and cost; an empty place if [card] is null. */
 @Composable
 fun SmallCard(card: Card?, modifier: Modifier) {
     val shape = RoundedCornerShape(8.dp)
@@ -293,6 +274,7 @@ fun SmallCard(card: Card?, modifier: Modifier) {
     }
 }
 
+/** The "What happened" list: one line per move with its "why:", always scrolled to the end. */
 @Composable
 fun EventList(lines: List<LogLine>, modifier: Modifier) {
     val listState = rememberLazyListState()
@@ -328,6 +310,7 @@ fun EventList(lines: List<LogLine>, modifier: Modifier) {
 
 // ---- Many games ---------------------------------------------------------------------------------
 
+/** Many games between A and B (buttons for 10, 100, 1000 games), then the results. */
 @Composable
 fun SimulationScreen(model: GameViewModel) {
     val names = Agents.displayNames(agentLabel(model.agentA), agentLabel(model.agentB))
@@ -348,6 +331,7 @@ fun SimulationScreen(model: GameViewModel) {
     }
 }
 
+/** The results in three boxes: who won, how long a game lasted, averages per game. */
 @Composable
 fun SimulationResult(r: SimulationReport, agentA: String, agentB: String) {
     val names = Agents.displayNames(r.nameA, r.nameB)
@@ -381,6 +365,7 @@ fun SimulationResult(r: SimulationReport, agentA: String, agentB: String) {
 
 // ---- Tournament ---------------------------------------------------------------------------------
 
+/** Every agent against every other agent (100 or 1000 games per pair), then the ranking. */
 @Composable
 fun TournamentScreen(model: GameViewModel) {
     Column(
@@ -400,6 +385,7 @@ fun TournamentScreen(model: GameViewModel) {
     }
 }
 
+/** The ranking, from the best score to the worst. */
 @Composable
 fun TournamentResult(t: TournamentReport) {
     Section("Ranking (${t.gamesPerPair} games per pair)") {
@@ -431,6 +417,7 @@ fun CountButtons(counts: List<Int>, unit: String, busy: Boolean, onClick: (Int) 
     }
 }
 
+/** A spinning wheel and a text, while the games are computed. */
 @Composable
 fun Busy(text: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -463,6 +450,7 @@ fun PercentRow(label: String, percent: Double) {
     }
 }
 
+/** A label and its value in bold. */
 @Composable
 fun ValueRow(label: String, value: String) {
     Row {
@@ -482,6 +470,7 @@ fun StatRow(label: String, a: String, b: String, bold: Boolean = false) {
     }
 }
 
+/** A small grey text. */
 @Composable
 fun Note(text: String) {
     Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -489,6 +478,7 @@ fun Note(text: String) {
 
 // ---- Rules --------------------------------------------------------------------------------------
 
+/** The rules and the card table, in a pop-up window. */
 @Composable
 fun RulesDialog(onClose: () -> Unit) {
     AlertDialog(
@@ -522,10 +512,13 @@ fun RulesDialog(onClose: () -> Unit) {
 
 // ---- Small helpers ------------------------------------------------------------------------------
 
+/** "heuristic" -> "Heuristic" */
 fun agentLabel(name: String): String = name.replaceFirstChar { it.uppercase() }
 
+/** A number with one decimal and a dot, e.g. 19.3. */
 fun f1(x: Double): String = String.format(Locale.ROOT, "%.1f", x)
 
+/** The colour of a card type. */
 fun colorOf(type: CardType): Color {
     return when (type) {
         CardType.ATTACK -> Color(0xFFC62828)        // red
@@ -534,6 +527,7 @@ fun colorOf(type: CardType): Color {
     }
 }
 
+/** Green above 2/3 of the HP, yellow above 1/3, red below. */
 fun hpColor(hp: Int): Color {
     val max = GameConfig.MAX_HP
     if (hp * 3 > max * 2) return Color(0xFF2E7D32)  // green

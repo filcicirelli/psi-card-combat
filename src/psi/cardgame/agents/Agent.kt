@@ -1,37 +1,18 @@
 /*
  * =================================================================================================
- *  Agent.kt  -  what every player is, and how to create one by name         Presented by: Oskar
+ *  Agent.kt  -  what every player is, and how to create one by name           Presented by: Filippo
  * =================================================================================================
- *  WHAT IT IS
- *    The base class of all the players: the 7 AI agents and the human player of the terminal.
- *    The game loop does not know which kind of player it is talking to: it only calls
- *    chooseAction(view) and applies the answer. This is the agent cycle seen in the course:
+ *  The base class of all the players: the 7 AI agents and the human of the terminal.
+ *  The game loop only calls chooseAction(view) and applies the answer, so it never knows who is
+ *  playing. This is the agent cycle of the course:
  *
- *        PERCEIVE (the GameView)  ->  DECIDE (chooseAction)  ->  ACT (the Action returned)
+ *      PERCEIVE (the GameView)  ->  DECIDE (chooseAction)  ->  ACT (the Action returned)
  *
- *    During its turn an agent is asked again and again, ONE action at a time, until it answers
- *    EndTurn. So after every card it looks at the new situation and decides again.
+ *  During its turn an agent is asked again and again, ONE action at a time, until it answers
+ *  EndTurn. So after every card it sees the new situation and decides again.
  *
- *  CLASS Agent  (abstract: it cannot be created directly, only its subclasses can)
- *    name                    the name shown on screen, e.g. "Heuristic"
- *    lastReason              why the agent chose its last action, e.g. "LETHAL: this attack kills
- *                            the opponent". The interfaces print it under each move ("why: ...").
- *                            Empty when there is nothing to explain.
- *    chooseAction(view)      abstract: every agent writes its own decision logic here
- *    play(view, plan, why)   helpers for the subclasses: they record the reason and return the
- *    refresh(why)            action. A `plan` is a list of positions of cards in the hand;
- *    endTurn(why)            play() plays only the strongest card of the plan (see AgentTools.kt).
- *
- *  OBJECT Agents  (the "factory": it creates agents from their names)
- *    descriptions            every agent name with a one-line description, in the menu order
- *    names                   the names: heuristic, aggressive, defensive, saver, greedy,
- *                            strategist, random
- *    create(name, rng)       a new agent from its name; rng is used only by the random agent
- *    displayNames(a, b)      two names that can be told apart on screen:
- *                            ("Greedy", "Greedy") -> ["Greedy 1", "Greedy 2"]
- *
- *  KOTLIN NOTE
- *    `protected set` = everybody can read lastReason, only the agent itself can change it.
+ *  Kotlin: `abstract` = it cannot be created directly, only its subclasses can.
+ *          `protected set` = everybody can read lastReason, only the agent itself can change it.
  * =================================================================================================
  */
 package psi.cardgame.agents
@@ -42,12 +23,19 @@ import kotlin.random.Random
 
 abstract class Agent(val name: String) {
 
+    /** Why the agent chose its last action, e.g. "LETHAL: ...". The screens print it ("why: ..."). */
     var lastReason: String = ""
         protected set
 
+    /** The decision: every agent writes its own logic here. */
     abstract fun chooseAction(view: GameView): Action
 
-    /** Plays the strongest card of the plan. The rest of the plan is decided again at the next call. */
+    // Helpers for the subclasses: they record the reason (why) and return the action.
+
+    /**
+     * Plays the strongest card of the plan (a list of positions in the hand, see AgentTools.kt).
+     * The rest of the plan is decided again at the next call.
+     */
     protected fun play(view: GameView, plan: List<Int>, why: String): Action {
         lastReason = why
         return Action.PlayCard(strongestCard(view.myHand, plan))
@@ -64,7 +52,9 @@ abstract class Agent(val name: String) {
     }
 }
 
+/** The "factory": it creates the agents from their names. */
 object Agents {
+    /** Every agent name with a one-line description, in the order of the menu. */
     val descriptions: Map<String, String> = mapOf(
         "heuristic" to "balanced: attacks, defends and saves coins when it makes sense",
         "aggressive" to "always attacks, defends only with the coins left over",
@@ -77,6 +67,7 @@ object Agents {
 
     val names: List<String> = descriptions.keys.toList()
 
+    /** A new agent from its name. rng is used only by the random agent. */
     fun create(name: String, rng: Random = Random.Default): Agent {
         return when (name.lowercase()) {
             "heuristic" -> HeuristicAgent()
@@ -90,6 +81,7 @@ object Agents {
         }
     }
 
+    /** Two names that can be told apart on screen: ("Greedy", "Greedy") -> ["Greedy 1", "Greedy 2"]. */
     fun displayNames(a: String, b: String): List<String> {
         if (a == b) return listOf("$a 1", "$b 2")
         return listOf(a, b)

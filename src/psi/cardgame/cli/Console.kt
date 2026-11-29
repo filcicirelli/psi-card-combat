@@ -1,42 +1,14 @@
 /*
  * =================================================================================================
- *  Console.kt  -  how the game looks in the terminal                      Presented by: Filippo
+ *  Console.kt  -  how the game looks in the terminal                            Presented by: Oskar
  * =================================================================================================
- *  WHAT IT IS
- *    Everything the terminal version shows, and the human player who types on the keyboard.
- *    None of this goes into the Android app (the app has its own screens).
- *
- *  OBJECT Ansi  (colours)
- *    enabled                    false = plain text (option --no-color, or a terminal without colours)
- *    bold(), dim(), red(), green(), yellow(), blue(), magenta(), cyan()
- *                               wrap a text in an ANSI escape code: "\u001B[31m" starts red,
- *                               "\u001B[0m" goes back to normal
- *    terminalSupportsColors()   macOS and Linux: yes. Windows: only the modern terminals
- *                               (Windows Terminal, VS Code, Git Bash); the old console would show
- *                               the codes as strange characters
- *
- *  CARDS AND PLAYERS ON SCREEN
- *    cardName(card)       "Rare Attack" with colours (rarity colour + type colour)
- *    cardLine(card)       one aligned line of the hand: "ATTACK  Rare        20 damage     5 coins"
- *    bar(value, max)      an HP bar of 20 characters: "##########.........."
- *                         (green above 2/3 of the HP, yellow above 1/3, red below)
- *    statusLine(...)      name, HP bar, shield and coins of a player, on one line
- *    printHowToPlay()     the rules in a few lines, then printCardTable()
- *    printCardTable()     the 15 cards (3 types x 5 rarities) and the drop chances
- *
- *  CLASS Narrator  (it tells what happens in the game)
- *    It is registered as a listener of the Game: onEvent(event) is called for every GameEvent
- *    and prints it in plain words. After each move of a computer player it prints the reason
- *    ("why: ..."), and waits delayMs milliseconds so that a human can follow the game.
- *      names       the names of the two players
- *      agents      the two players (to read their lastReason)
- *      humanSeat   the seat of the human player (0), or null when two computers play
- *
- *  CLASS ConsoleHumanAgent  (the human player)
- *    It is an Agent like the AI ones, so the engine cannot tell a human from a computer.
- *    chooseAction() shows the board and reads one command: a card number, R (refresh),
- *    E (end turn), H (help) or Q (give up). Wrong commands are explained and asked again,
- *    so it only returns legal actions.
+ *  Everything the terminal shows, and the human player who types on the keyboard.
+ *  (The Android app has its own screens and does not use this file.)
+ *    Ansi                   the colours
+ *    cardLine, statusLine   one card / one player on one line (HP bar "##########..........")
+ *    printHowToPlay         the rules and the table of the 15 cards
+ *    Narrator               listens to the game events and tells them in plain words, with "why: ..."
+ *    ConsoleHumanAgent      the human player: an Agent like the AI ones, reading the keyboard
  * =================================================================================================
  */
 package psi.cardgame.cli
@@ -52,8 +24,9 @@ import psi.cardgame.engine.GameEvent
 import psi.cardgame.engine.GameView
 import psi.cardgame.engine.Rarity
 
+/** Terminal colours: a code before the text ("\u001B[31m" = red) and one after it ("\u001B[0m" = normal). */
 object Ansi {
-    var enabled = true
+    var enabled = true                       // false = plain text (option --no-color)
 
     private fun color(code: String, text: String): String {
         if (!enabled) return text
@@ -69,6 +42,7 @@ object Ansi {
     fun magenta(text: String) = color("35", text)
     fun cyan(text: String) = color("36", text)
 
+    /** macOS and Linux: yes. Windows: only the modern terminals (the old console shows strange characters). */
     fun terminalSupportsColors(): Boolean {
         val isWindows = System.getProperty("os.name").lowercase().startsWith("windows")
         if (!isWindows) return true
@@ -80,6 +54,7 @@ object Ansi {
 
 // ---- Cards and players on screen ----------------------------------------------------------------
 
+/** Common plain, Rare green, Very Rare blue, Epic magenta, Legendary yellow. */
 private fun rarityColor(rarity: Rarity, text: String): String {
     return when (rarity) {
         Rarity.COMMON -> text
@@ -90,6 +65,7 @@ private fun rarityColor(rarity: Rarity, text: String): String {
     }
 }
 
+/** Attack red, Shield cyan, Heal green. */
 private fun typeColor(type: CardType, text: String): String {
     return when (type) {
         CardType.ATTACK -> Ansi.red(text)
@@ -98,9 +74,11 @@ private fun typeColor(type: CardType, text: String): String {
     }
 }
 
+/** "Rare Attack", with colours. */
 fun cardName(card: Card): String =
     rarityColor(card.rarity, card.rarity.label) + " " + typeColor(card.type, card.type.label)
 
+/** One aligned line of the hand: "ATTACK  Rare        20 damage     5 coins". */
 fun cardLine(card: Card): String {
     val type = typeColor(card.type, card.type.label.uppercase().padEnd(7))
     val rarity = rarityColor(card.rarity, card.rarity.label.padEnd(10))
@@ -108,6 +86,7 @@ fun cardLine(card: Card): String {
     return "$type $rarity $effect ${card.cost.toString().padStart(2)} coins"
 }
 
+/** A bar of 20 characters: green above 2/3, yellow above 1/3, red below. */
 private fun bar(value: Int, max: Int): String {
     val width = 20
     val filled = (value * width + max - 1) / max        // rounded up: 1 HP still shows one "#"
@@ -117,6 +96,7 @@ private fun bar(value: Int, max: Int): String {
     return Ansi.red(text)
 }
 
+/** Name, HP bar, shield and coins of a player, on one line. */
 fun statusLine(name: String, hp: Int, shield: Int, coins: Int): String {
     val max = GameConfig.MAX_HP
     return "  ${Ansi.bold(name.padEnd(12))} HP ${bar(hp, max)} ${hp.toString().padStart(3)}/$max" +
@@ -125,6 +105,7 @@ fun statusLine(name: String, hp: Int, shield: Int, coins: Int): String {
 
 // ---- Rules and card table -----------------------------------------------------------------------
 
+/** The rules in a few lines, then the card table. */
 fun printHowToPlay() {
     println()
     println(Ansi.bold("HOW TO PLAY"))
@@ -142,6 +123,7 @@ fun printHowToPlay() {
     printCardTable()
 }
 
+/** The 15 cards (3 types x 5 rarities) as "value for cost", and the drop chances. */
 fun printCardTable() {
     println(Ansi.bold("  CARDS: what each card gives, and what it costs"))
     var header = "            "
@@ -164,13 +146,18 @@ fun printCardTable() {
 
 // ---- Narrator: what happens in the game ---------------------------------------------------------
 
+/**
+ * Tells the game in plain words. It is a listener of the Game: onEvent() is called for every event.
+ * After each computer move it prints the reason ("why: ...") and waits delayMs milliseconds.
+ */
 class Narrator(
     private val game: Game,
-    private val names: List<String>,
-    private val agents: List<Agent>,
-    private val humanSeat: Int?,
+    private val names: List<String>,             // the names of the two players
+    private val agents: List<Agent>,             // the two players (to read their lastReason)
+    private val humanSeat: Int?,                 // the human's seat (0), or null when two computers play
     private val delayMs: Long,
 ) {
+    /** Prints one event. */
     fun onEvent(event: GameEvent) {
         when (event) {
             is GameEvent.TurnStarted -> {
@@ -236,12 +223,14 @@ class Narrator(
         println(Ansi.dim("      why: $reason"))
     }
 
+    /** HP, shield and coins of both players. */
     private fun printStatus() {
         for (p in 0..1) {
             println(statusLine(names[p], game.hp(p), game.shield(p), game.coins(p)))
         }
     }
 
+    /** The result, e.g. "YOU WIN! (knockout)", and the final HP. */
     private fun printGameOver(e: GameEvent.GameOver) {
         val result = when {
             e.winner == null -> "DRAW"
@@ -260,6 +249,7 @@ class Narrator(
         println("  Final HP: ${names[0]} ${game.hp(0)} | ${names[1]} ${game.hp(1)} | rounds played: ${game.round}")
     }
 
+    /** A short wait after a computer move, so that a human can follow the game. */
     private fun pause(player: Int) {
         if (player != humanSeat && delayMs > 0) Thread.sleep(delayMs)
     }
@@ -267,6 +257,11 @@ class Narrator(
 
 // ---- The human player ---------------------------------------------------------------------------
 
+/**
+ * The human player. It is an Agent like the AI ones, so the engine cannot tell a human from a computer.
+ * It reads one command: a card number, R (refresh), E (end turn), H (help) or Q (give up).
+ * A wrong command is explained and asked again, so it only returns legal actions.
+ */
 class ConsoleHumanAgent(name: String, private val opponentName: String) : Agent(name) {
 
     override fun chooseAction(view: GameView): Action {
@@ -325,6 +320,7 @@ class ConsoleHumanAgent(name: String, private val opponentName: String) : Agent(
         println(Ansi.dim("  Type a card number to play it.   R = new cards (${GameConfig.REFRESH_COST} coins)   E = end turn   H = help"))
     }
 
+    /** A yes/no question: true for "y". */
     private fun confirm(question: String): Boolean {
         print(question)
         System.out.flush()

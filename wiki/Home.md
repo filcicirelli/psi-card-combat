@@ -18,9 +18,9 @@ app (`card-game/android`).
 <!-- To add the real photo: save it as wiki/images/team.jpg, change the src above to images/team.jpg
      and write the three names from left to right in the table. -->
 
-**Who presents what.** The code is divided among Filippo, Oskar and Franco with a similar amount of
-work and difficulty: see [TEAM.md](../TEAM.md). The first comment of every source file names its
-presenter and explains the file's variables and functions.
+**Who presents what.** Oskar presents the simplest part (the rules in code, the terminal, the
+simplest bots), Filippo the engine and how the AI decides, Franco the winning strategy, bot vs bot and
+the Android app: see [TEAM.md](../TEAM.md). The first comment of every source file names its presenter.
 
 ## Pages of this wiki
 
@@ -70,5 +70,6 @@ card-game/
   android/    Android app (Android Studio project): uses engine/ and agents/ from src/
   wiki/       this documentation
   TEAM.md     who presents which part of the code
+  STUDY_GUIDE.pdf  what each member must remember for the presentation
   run.sh / run.bat, build.sh / build.bat
 ```

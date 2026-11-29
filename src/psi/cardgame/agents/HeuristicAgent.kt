@@ -1,49 +1,23 @@
 /*
  * =================================================================================================
- *  HeuristicAgent.kt  -  the default AI: 8 rules by priority                Presented by: Oskar
+ *  HeuristicAgent.kt  -  the default AI: 8 rules by priority                  Presented by: Filippo
  * =================================================================================================
- *  WHAT IT IS
- *    A rule-based agent, the "Normal" level of the game. Every time it has to act it reads the
- *    game state again and checks a fixed list of rules, from the most urgent to the least urgent.
- *    The FIRST rule that applies decides the action. It plays ONE card per call: after each card
- *    the engine asks again, and the agent re-plans with the new coins and the new hand.
- *    Inside a rule the choice of the cards is exact: all the combinations are tried
- *    (bestCombination in AgentTools.kt). The full explanation is in the wiki, page "Agent logic".
+ *  A rule-based agent (the "Normal" level). Every time it must act it checks 8 rules, from the most
+ *  urgent to the least urgent: the FIRST rule that applies decides. It plays ONE card per call and
+ *  then decides again with the new coins and the new hand.
  *
- *  THE 8 RULES
- *    1. LETHAL    the attack cards we can pay for kill the opponent now -> attack
- *    2. SURVIVE   estimate the opponent's damage on its next turn (the "threat"). If it would leave
- *                 us below 10 HP, play the cheapest shield/heal cards that cover the gap, or
- *                 refresh to find some
- *    3. SAVE      the hand has a strong attack card (35+ damage) that we cannot pay for now but
- *                 can within 2 turns -> keep the coins for it. This rule plays no card: it only
- *                 lowers the coins that rules 4-6 may spend (the "budget")
- *    4. ATTACK    spend the budget on the attack cards with the most total damage
- *    5. FORTIFY   with the budget left, raise the shield up to the threat
- *    6. HEAL      with the budget left, a heal card that wastes no healing
- *    7. REFRESH   nothing useful in the hand and nothing worth keeping -> pay 3 coins to redraw
- *    8. END TURN  (the coins not spent are kept for the next turn)
+ *    1. LETHAL    our attack cards can kill the opponent now              -> attack
+ *    2. SURVIVE   the opponent's next attack would leave us under 10 HP   -> shield / heal, or refresh
+ *    3. SAVE      a strong attack card (35+ damage) we can pay within 2 turns -> keep coins for it
+ *                 (it plays no card: it only lowers the coins rules 4-6 may spend, the "budget")
+ *    4. ATTACK    the attack cards with the most damage within the budget
+ *    5. FORTIFY   raise the shield up to the threat
+ *    6. HEAL      a heal card that wastes no healing
+ *    7. REFRESH   nothing useful in the hand -> pay 3 coins to redraw
+ *    8. END TURN  (the coins not spent are kept)
  *
- *  PARAMETERS  (tuned with thousands of simulated games)
- *    threatPerCoin   4.5   damage per enemy coin we expect (attack cards give 3.3 to 4.7)
- *    safetyMargin     10   HP we want to keep after the opponent's expected attack
- *    minSaveDamage    35   only attack cards with at least this damage are worth saving for
- *    maxSaveTurns      2   how many turns we accept to wait for a saved card
- *
- *  FUNCTIONS
- *    chooseAction(view)        checks the 8 rules in order (it reads like the list above)
- *    tryLethal, trySurvive, tryAttack, tryFortify, tryHeal, tryRefresh
- *                              one function per rule: each returns an Action, or null when its
- *                              rule does not apply
- *    cardWorthSavingFor(view)  rule 3: position of the card to save for, or null
- *    coinsWeMaySpend(view, savedCard)   rule 3: the budget for rules 4-6
- *
- *  VARIABLES (inside chooseAction)
- *    threat      damage the opponent could deal next turn = (its coins + 10) x 4.5
- *    inDanger    true if after that attack we would have less than 10 HP
- *    savedCard   position of the card we are saving coins for (null = none)
- *    budget      coins that rules 4-6 may spend now
- *    note        " (saving coins for the ...)", added to the reasons when saving
+ *  threat = the damage the opponent could deal next turn = (its coins + 10) x 4.5.
+ *  The cards inside a rule are chosen with bestCombination (AgentTools.kt). Wiki: "Agent logic".
  * =================================================================================================
  */
 package psi.cardgame.agents
@@ -54,10 +28,11 @@ import psi.cardgame.engine.GameConfig
 import psi.cardgame.engine.GameView
 
 class HeuristicAgent : Agent("Heuristic") {
-    private val threatPerCoin = 4.5
-    private val safetyMargin = 10
-    private val minSaveDamage = 35
-    private val maxSaveTurns = 2
+    // Parameters, tuned with thousands of simulated games
+    private val threatPerCoin = 4.5      // damage we expect per enemy coin (attack cards give 3.3 to 4.7)
+    private val safetyMargin = 10        // HP we want to keep after the opponent's attack
+    private val minSaveDamage = 35       // only attack cards with at least 35 damage are worth saving for
+    private val maxSaveTurns = 2         // we wait at most 2 turns for a saved card
 
     override fun chooseAction(view: GameView): Action {
         // Rule 1 - LETHAL
@@ -65,16 +40,16 @@ class HeuristicAgent : Agent("Heuristic") {
         if (lethal != null) return lethal
 
         // Rule 2 - SURVIVE
-        val threat = expectedThreat(view, threatPerCoin)
-        val inDanger = hpAfterAttack(view, threat) < safetyMargin
+        val threat = expectedThreat(view, threatPerCoin)               // the opponent's possible damage
+        val inDanger = hpAfterAttack(view, threat) < safetyMargin      // would we fall under 10 HP?
         if (inDanger) {
             val survive = trySurvive(view, threat)
             if (survive != null) return survive
         }
 
         // Rule 3 - SAVE: no card is played, it decides how many coins the next rules may spend
-        val savedCard = if (inDanger) null else cardWorthSavingFor(view)
-        val budget = coinsWeMaySpend(view, savedCard)
+        val savedCard = if (inDanger) null else cardWorthSavingFor(view)     // a position, or null = none
+        val budget = coinsWeMaySpend(view, savedCard)                         // coins rules 4-6 may spend
         val note = if (savedCard == null) "" else " (saving coins for the ${view.myHand[savedCard].name})"
 
         // Rules 4 to 7

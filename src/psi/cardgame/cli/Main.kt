@@ -1,33 +1,16 @@
 /*
  * =================================================================================================
- *  Main.kt  -  the start of the program: commands and menu (terminal)     Presented by: Filippo
+ *  Main.kt  -  the start of the program: commands and menu (terminal)          Presented by: Franco
  * =================================================================================================
- *  WHAT IT IS
- *    main() reads the command line and starts what was asked. Without a command it shows the menu.
- *      ./run.sh                          the menu
- *      ./run.sh play [easy|normal|hard]  play against the computer
- *      ./run.sh watch A B                watch two agents play one game, with the reason of every move
- *      ./run.sh sim A B [N]              bot vs bot: N games and their statistics
- *      ./run.sh tournament [N]           every agent against every other, N games per pair
- *      ./run.sh agents | rules | test    the list of agents, the rules, the self-test
- *    Options: --seed=N (the same games every time), --fast (no pauses), --no-color.
- *
- *  VARIABLES
- *    USAGE        the help text printed for a wrong command
- *    Options      the options read from the command line: seed (null = random) and fast
- *    LEVELS       the 3 difficulty levels: Easy = aggressive, Normal = heuristic, Hard = strategist
- *
- *  FUNCTIONS
- *    main(args)                  reads the options and the command, then calls one of the functions below
- *    menu(opts)                  the numbered menu, repeated until the user chooses 0 (exit)
- *    ask(prompt)                 prints a question and reads one line (null when the input ends)
- *    askNumber, chooseAgent, chooseLevel   read a number, an agent, a difficulty level
- *    play(level, opts)           a game human vs computer: the human is a ConsoleHumanAgent
- *    watch(a, b, opts)           a game between two agents, told by the Narrator
- *    simulate(a, b, games, opts) + printReport(report)     bot vs bot statistics
- *    tournament(n, opts) + printTournament(t) + printTable(...)   the tournament tables
- *    printAgents()               the numbered list of the agents
- *    f1(x)                       a number with one decimal, e.g. 19.3 (always with a dot)
+ *  main() reads the command line and starts what was asked. Without a command it shows the menu.
+ *    ./run.sh                          the menu
+ *    ./run.sh play [easy|normal|hard]  play against the computer
+ *    ./run.sh watch A B                watch two agents play one game, with the reason of every move
+ *    ./run.sh sim A B [N]              bot vs bot: N games and their statistics
+ *    ./run.sh tournament [N]           every agent against every other, N games per pair
+ *    ./run.sh agents | rules | test    the list of agents, the rules, the self-test
+ *  Options: --seed=N (the same games every time), --fast (no pauses), --no-color.
+ *  Levels of the human game: Easy = aggressive, Normal = heuristic, Hard = strategist.
  * =================================================================================================
  */
 package psi.cardgame.cli
@@ -45,6 +28,7 @@ import java.util.Locale
 import kotlin.random.Random
 import kotlin.system.exitProcess
 
+/** The help text, printed for a wrong command. */
 private val USAGE = """
     |Usage: ./run.sh [command] [options]
     |  (no command)         the menu
@@ -59,8 +43,10 @@ private val USAGE = """
     |Strategies: ${Agents.names.joinToString()}
 """.trimMargin()
 
+/** The options of the command line: seed (null = random games) and fast (no pauses). */
 class Options(val seed: Long?, val fast: Boolean)
 
+/** Reads the options and the command, then calls one of the functions below. */
 fun main(args: Array<String>) {
     // Split the arguments into options (they start with "--") and words (the command and its values)
     val words = mutableListOf<String>()
@@ -85,7 +71,7 @@ fun main(args: Array<String>) {
     val opts = Options(seed, fast)
 
     try {
-        when (words.getOrNull(0)) {
+        when (words.getOrNull(0)) {                             // the first word is the command
             null -> menu(opts)
             "play" -> play(words.getOrElse(1) { "normal" }, opts)
             "watch" -> watch(words.getOrElse(1) { "heuristic" }, words.getOrElse(2) { "aggressive" }, opts)
@@ -111,6 +97,7 @@ private fun numberAt(words: List<String>, index: Int, default: Int): Int {
 
 // ---- Menu ---------------------------------------------------------------------------------------
 
+/** The numbered menu, shown again until the user chooses 0. */
 private fun menu(opts: Options) {
     while (true) {
         println()
@@ -150,6 +137,7 @@ private fun menu(opts: Options) {
     }
 }
 
+/** Prints a question and reads one line (null when the input ends). */
 private fun ask(prompt: String): String? {
     print(prompt)
     System.out.flush()
@@ -169,6 +157,7 @@ private fun askNumber(question: String, default: Int): Int {
 /** "heuristic" -> "Heuristic" */
 private fun capitalized(name: String): String = name.replaceFirstChar { it.uppercase() }
 
+/** The numbered list of the strategies, with their descriptions. */
 private fun printAgents() {
     println()
     println(Ansi.bold("Strategies"))
@@ -269,6 +258,7 @@ private fun f1(x: Double): String = String.format(Locale.ROOT, "%.1f", x)
 /** "1 game", "5 games" */
 private fun gamesText(count: Int): String = if (count == 1) "1 game" else "$count games"
 
+/** Bot vs bot: plays the games (seed 42 if none is given) and prints the statistics. */
 private fun simulate(a: String, b: String, games: Int, opts: Options) {
     val seed = opts.seed ?: 42                                // the default seed is 42
     println(Ansi.dim("\nPlaying ${gamesText(games)}..."))
@@ -279,6 +269,7 @@ private fun simulate(a: String, b: String, games: Int, opts: Options) {
     println(Ansi.dim("  (seed $seed, computed in ${f1(seconds)} s)"))
 }
 
+/** The statistics in three tables: who won, how long a game lasted, averages per game. */
 private fun printReport(r: SimulationReport) {
     val names = Agents.displayNames(r.nameA, r.nameB)
     val width = maxOf(12, names[0].length + 2, names[1].length + 2)
@@ -338,6 +329,7 @@ private fun printReport(r: SimulationReport) {
     println("  ${"HP at the end".padEnd(26)}${f1(r.averageFinalHp(0)).padStart(width)}${f1(r.averageFinalHp(1)).padStart(width)}")
 }
 
+/** Every strategy against every other (seed 42 if none is given), then the tables. */
 private fun tournament(gamesPerPair: Int, opts: Options) {
     val seed = opts.seed ?: 42
     val pairs = Agents.names.size * (Agents.names.size - 1) / 2
@@ -349,6 +341,7 @@ private fun tournament(gamesPerPair: Int, opts: Options) {
     println(Ansi.dim("  (seed $seed, computed in ${f1(seconds)} s)"))
 }
 
+/** The ranking, the table of the wins in %, the table of the game lengths. */
 private fun printTournament(t: TournamentReport) {
     val names = t.agentNames.map { capitalized(it) }
     val gamesPlayed = (t.size - 1) * t.gamesPerPair          // games of one strategy, against all the others
