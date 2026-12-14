@@ -1,7 +1,7 @@
 # Progress
 
-Where the project stands, how it grew, and what is still open. Updated on **13 December 2026**
-(week 5). The steps of every week are in the [Week by week](Weekly-Log.md) page.
+Where the project stands, how it grew, and what is still open. Updated on **14 December 2026**
+(week 6). The steps of every week are in the [Week by week](Weekly-Log.md) page.
 
 ## Status of each part
 
@@ -14,11 +14,12 @@ Where the project stands, how it grew, and what is still open. Updated on **13 D
 | Android app | done, tested on an emulator | week 2 (tested in week 3) | Android Studio > Run |
 | Code simple enough to present, split in three | done | week 3 | [TEAM.md](../TEAM.md), first comment of every file |
 | Study guide | done | week 3 | `STUDY_GUIDE.pdf` |
-| GitHub repository and release v1.0 (jar) | done | week 3 | the repository page |
+| GitHub repository and release v1.0 (jar) | done | week 3 (`main` up to date in week 6) | the repository page |
 | Machine learning (DQN) | design only, not trained | weeks 3 and 4 | the slides "ML for PSI Card Combat" |
 | Match between two heuristics | done | week 5 | [Heuristic vs Greedy](Heuristic-Match.md) |
 | Rule changes against long games and saving | proposed, waiting for the professor | weeks 1 and 2 | [Strategies](Strategies.md#what-this-means-for-the-game-rules) |
-| Team photo and names on the Home page | to do | | [Home](Home.md) |
+| Wiki on Moovi (the one the professor grades) with all the pages | done | week 6 | the Project Wiki of the course |
+| Team photo and names | on the Moovi wiki; the Home page here still has a placeholder | | [Home](Home.md) |
 
 ## Milestones
 
@@ -32,6 +33,7 @@ Where the project stands, how it grew, and what is still open. Updated on **13 D
 | Sun 29 Nov | short comments, new split (Oskar the simplest part), study guide |
 | Mon 30 Nov | machine learning slides (DQN) and explanations in Italian |
 | Sun 13 Dec | progress pages and the match Heuristic vs Greedy |
+| Mon 14 Dec | latest version merged into `main` on GitHub; all the wiki pages copied to the Moovi wiki |
 
 ## The project in numbers
 
@@ -71,6 +73,7 @@ were dropped and the code was written more simply, so that each of us can explai
 ## Still open
 
 - Agree with the professor on the three rules marked "to confirm" and on the rule changes.
-- Merge the branch `study-guide-and-split` into `main`, so the GitHub page shows the latest version.
-- Add the team photo and the names to the Home page.
+- Put the team photo on the Home page here too (it is already on the Moovi wiki).
+- By 8 January: the ZIP for Moovi (the wiki in PDF, the source code with a description of the classes,
+  the APK tested on a phone, the presentation in PDF).
 - The DQN is only a design: training it would be the next step if the course asks for learning.

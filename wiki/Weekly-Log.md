@@ -11,6 +11,7 @@ the steps are listed in the order in which they depend on each other.
 | 3 | 23 – 29 Nov | code simplified and split among the three of us, GitHub, study guide |
 | 4 | 30 Nov – 6 Dec | presentation material: machine learning slides, explanations |
 | 5 | 7 – 13 Dec | progress pages and a match between two heuristics |
+| 6 | 14 – 20 Dec | (in progress) GitHub `main` up to date, the whole wiki on Moovi |
 
 ---
 
@@ -108,10 +109,20 @@ open point for the team.
    move by move (seed 117), then 1000 games. Greedy wins more games (49.3% against 27.4%), but the
    Heuristic wins most of the games that end by knockout.
 
+## Week 6 (14 – 20 December): in progress
+
+**Goal:** the latest version where the professor looks for it.
+
+1. The branch `study-guide-and-split` merged into `main`: the GitHub page now shows the latest code,
+   the study guide and all the wiki pages.
+2. All the pages of this wiki copied into the Project Wiki on Moovi, the one the professor grades. Its
+   main page keeps the first prototype and the team photo, and links to the other pages.
+
 ## Next steps
 
 - Show the open points on the rules to the professor (long games, saving that dominates) and agree on
   the rule changes to test.
-- Merge the branch `study-guide-and-split` into `main` on GitHub.
-- Add the team photo and the three names to the [Home](Home.md) page.
+- Put the team photo on the [Home](Home.md) page here too (it is already on the Moovi wiki).
+- By 8 January: the ZIP for Moovi (the wiki in PDF, the source code with a description of the classes,
+  the APK tested on a phone, the presentation in PDF).
 - Rehearse the presentation with the demo of [TEAM.md](../TEAM.md#a-short-demo-about-5-minutes).
