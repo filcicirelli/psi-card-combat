@@ -29,6 +29,9 @@ the Android app: see [TEAM.md](../TEAM.md). The first comment of every source fi
 | [Agent logic](Agent-Logic.md) | **Start here.** How the default AI decides every move: what it sees, its 8 rules, the card-choice algorithm, a real game explained step by step, and how to reuse it elsewhere. |
 | [Strategies](Strategies.md) | The seven bots (Aggressive, Defensive, Saver, Greedy, Heuristic, Strategist, Random), how each one plays, and how the Strategist was designed with experiments. |
 | [Bot vs Bot](Bot-vs-Bot.md) | Playing hundreds of games without humans, the metrics collected (game length, damage, cards, ...), and the tournament results. |
+| [Heuristic vs Greedy](Heuristic-Match.md) | A match between two agents with different heuristics, commented move by move, and the same pair over 1000 games. |
+| [Progress](Progress.md) | Where the project stands: the status of each part, the milestones, the numbers version by version, the open points. |
+| [Week by week](Weekly-Log.md) | The steps of the project, week by week, from the rules (9 November) to today. |
 
 ## Quick start
 
@@ -68,7 +71,7 @@ card-game/
     agents/   the bots (pure Kotlin): Agent class, AgentTools, 7 agents, Match, Simulation
     cli/      terminal front end: menu, narrator, human player, self-test
   android/    Android app (Android Studio project): uses engine/ and agents/ from src/
-  wiki/       this documentation
+  wiki/       this documentation (matches/: the full log of the commented match)
   TEAM.md     who presents which part of the code
   STUDY_GUIDE.pdf  what each member must remember for the presentation
   run.sh / run.bat, build.sh / build.bat

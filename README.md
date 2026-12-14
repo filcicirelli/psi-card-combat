@@ -40,6 +40,8 @@ Options: `--seed=N` (repeatable games), `--fast` (no delays), `--no-color` (plai
 
 **Documentation:** the [wiki](wiki/Home.md) explains how the AI decides ([Agent logic](wiki/Agent-Logic.md)),
 the seven strategies ([Strategies](wiki/Strategies.md)) and the bot vs bot mode ([Bot vs Bot](wiki/Bot-vs-Bot.md)).
+A match between two different heuristics is commented in [Heuristic vs Greedy](wiki/Heuristic-Match.md), and the
+progress of the project is in [Progress](wiki/Progress.md) and [Week by week](wiki/Weekly-Log.md).
 Every source file starts with a short comment that says what the file does and who presents it
 ([TEAM.md](TEAM.md)), and every function has a one-line comment.
 `run.sh` / `run.bat` recompile when a source file has changed. `build.sh` / `build.bat` compile only.
@@ -139,7 +141,7 @@ src/psi/cardgame/
 android/    Android app (Android Studio project), compiles engine/ and agents/ from src/
   app/build.gradle.kts                        build settings and the shared source folders
   app/src/main/java/psi/cardgame/android/     MainActivity.kt, GameViewModel.kt, GameScreens.kt
-wiki/       documentation (Home, Agent logic, Strategies, Bot vs Bot)
+wiki/       documentation (Home, Agent logic, Strategies, Bot vs Bot, Heuristic vs Greedy, Progress, Week by week)
 TEAM.md     who presents which part of the code
 STUDY_GUIDE.pdf  what each member must remember for the presentation
 ```

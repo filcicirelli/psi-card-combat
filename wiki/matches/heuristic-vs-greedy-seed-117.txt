@@ -1,0 +1,271 @@
+# ./run.sh watch heuristic greedy --seed=117 --fast --no-color
+# Heuristic (8 rules by priority) vs Greedy (most useful points per coin). Commented in wiki/Heuristic-Match.md
+
+Greedy starts (coin toss).
+
+-- Round 1 of 50: Greedy's turn --  (+10 coins)
+  Greedy plays Common Attack: 10 damage -> Heuristic HP 90
+      why: GREEDY: the card with the most useful points per coin
+  Greedy takes new cards (-3 coins)
+      why: REFRESH: nothing useful to play
+  Greedy plays Common Attack: 10 damage -> Heuristic HP 80
+      why: GREEDY: the card with the most useful points per coin
+  Greedy ends the turn.
+  Heuristic    HP ################....  80/100   Shield   0   Coins   0
+  Greedy       HP #################### 100/100   Shield   0   Coins   1
+
+-- Round 1 of 50: Heuristic's turn --  (+10 coins)
+  Heuristic plays Very Rare Attack: 35 damage -> Greedy HP 65
+      why: ATTACK: the most damage possible with 8 coins (saving coins for the Epic Attack)
+  Heuristic ends the turn.
+      why: SAVE: keeping the coins for the Epic Attack
+  Heuristic    HP ################....  80/100   Shield   0   Coins   2
+  Greedy       HP #############.......  65/100   Shield   0   Coins   1
+
+-- Round 2 of 50: Greedy's turn --  (+10 coins)
+  Greedy plays Common Attack: 10 damage -> Heuristic HP 70
+      why: GREEDY: the card with the most useful points per coin
+  Greedy plays Rare Heal: +20 HP (now 85)
+      why: GREEDY: the card with the most useful points per coin
+  Greedy ends the turn.
+  Heuristic    HP ##############......  70/100   Shield   0   Coins   2
+  Greedy       HP #################...  85/100   Shield   0   Coins   1
+
+-- Round 2 of 50: Heuristic's turn --  (+10 coins)
+  Heuristic plays Epic Attack: 55 damage -> Greedy HP 30
+      why: ATTACK: the most damage possible with 12 coins
+  Heuristic ends the turn.
+  Heuristic    HP ##############......  70/100   Shield   0   Coins   0
+  Greedy       HP ######..............  30/100   Shield   0   Coins   1
+
+-- Round 3 of 50: Greedy's turn --  (+10 coins)
+  Greedy plays Common Shield: +10 shield (now 10)
+      why: GREEDY: the card with the most useful points per coin
+  Greedy plays Common Heal: +10 HP (now 40)
+      why: GREEDY: the card with the most useful points per coin
+  Greedy plays Common Heal: +10 HP (now 50)
+      why: GREEDY: the card with the most useful points per coin
+  Greedy ends the turn.
+  Heuristic    HP ##############......  70/100   Shield   0   Coins   0
+  Greedy       HP ##########..........  50/100   Shield  10   Coins   1
+
+-- Round 3 of 50: Heuristic's turn --  (+10 coins)
+  Heuristic plays Common Attack: 10 damage (10 blocked by the shield) -> Greedy HP 50
+      why: ATTACK: the most damage possible with 10 coins
+  Heuristic plays Very Rare Shield: +45 shield (now 45)
+      why: FORTIFY: shield up to 50, the opponent could deal 50 damage next turn
+  Heuristic ends the turn.
+  Heuristic    HP ##############......  70/100   Shield  45   Coins   0
+  Greedy       HP ##########..........  50/100   Shield   0   Coins   1
+
+-- Round 4 of 50: Greedy's turn --  (+10 coins)
+  Greedy plays Rare Attack: 20 damage (20 blocked by the shield) -> Heuristic HP 70
+      why: GREEDY: the card with the most useful points per coin
+  Greedy plays Common Attack: 10 damage (10 blocked by the shield) -> Heuristic HP 70
+      why: GREEDY: the card with the most useful points per coin
+  Greedy plays Common Attack: 10 damage (10 blocked by the shield) -> Heuristic HP 70
+      why: GREEDY: the card with the most useful points per coin
+  Greedy ends the turn.
+  Heuristic    HP ##############......  70/100   Shield   5   Coins   0
+  Greedy       HP ##########..........  50/100   Shield   0   Coins   0
+
+-- Round 4 of 50: Heuristic's turn --  (+10 coins)
+  Heuristic plays Rare Shield: +25 shield (now 30)
+      why: FORTIFY: shield up to 45, the opponent could deal 45 damage next turn
+  Heuristic plays Common Heal: +10 HP (now 80)
+      why: HEAL: spare coins, no healing wasted
+  Heuristic ends the turn.
+  Heuristic    HP ################....  80/100   Shield  30   Coins   2
+  Greedy       HP ##########..........  50/100   Shield   0   Coins   0
+
+-- Round 5 of 50: Greedy's turn --  (+10 coins)
+  Greedy plays Common Shield: +10 shield (now 10)
+      why: GREEDY: the card with the most useful points per coin
+  Greedy plays Rare Attack: 20 damage (20 blocked by the shield) -> Heuristic HP 80
+      why: GREEDY: the card with the most useful points per coin
+  Greedy ends the turn.
+  Heuristic    HP ################....  80/100   Shield  10   Coins   2
+  Greedy       HP ##########..........  50/100   Shield  10   Coins   3
+
+-- Round 5 of 50: Heuristic's turn --  (+10 coins)
+  Heuristic plays Common Shield: +10 shield (now 20)
+      why: FORTIFY: shield up to 59, the opponent could deal 59 damage next turn
+  Heuristic plays Rare Heal: +20 HP (now 100)
+      why: HEAL: spare coins, no healing wasted
+  Heuristic ends the turn.
+  Heuristic    HP #################### 100/100   Shield  20   Coins   3
+  Greedy       HP ##########..........  50/100   Shield  10   Coins   3
+
+-- Round 6 of 50: Greedy's turn --  (+10 coins)
+  Greedy plays Rare Shield: +25 shield (now 35)
+      why: GREEDY: the card with the most useful points per coin
+  Greedy plays Rare Heal: +20 HP (now 70)
+      why: GREEDY: the card with the most useful points per coin
+  Greedy ends the turn.
+  Heuristic    HP #################### 100/100   Shield  20   Coins   3
+  Greedy       HP ##############......  70/100   Shield  35   Coins   2
+
+-- Round 6 of 50: Heuristic's turn --  (+10 coins)
+  Heuristic plays Common Shield: +10 shield (now 30)
+      why: FORTIFY: shield up to 54, the opponent could deal 54 damage next turn
+  Heuristic takes new cards (-3 coins)
+      why: REFRESH: nothing useful in hand
+  Heuristic plays Rare Attack: 20 damage (20 blocked by the shield) -> Greedy HP 70
+      why: ATTACK: the most damage possible with 8 coins
+  Heuristic plays Common Shield: +10 shield (now 40)
+      why: FORTIFY: shield up to 54, the opponent could deal 54 damage next turn
+  Heuristic ends the turn.
+  Heuristic    HP #################### 100/100   Shield  40   Coins   1
+  Greedy       HP ##############......  70/100   Shield  15   Coins   2
+
+-- Round 7 of 50: Greedy's turn --  (+10 coins)
+  Greedy plays Rare Shield: +25 shield (now 40)
+      why: GREEDY: the card with the most useful points per coin
+  Greedy plays Common Attack: 10 damage (10 blocked by the shield) -> Heuristic HP 100
+      why: GREEDY: the card with the most useful points per coin
+  Greedy plays Common Heal: +10 HP (now 80)
+      why: GREEDY: the card with the most useful points per coin
+  Greedy ends the turn.
+  Heuristic    HP #################### 100/100   Shield  30   Coins   1
+  Greedy       HP ################....  80/100   Shield  40   Coins   1
+
+-- Round 7 of 50: Heuristic's turn --  (+10 coins)
+  Heuristic plays Rare Attack: 20 damage (20 blocked by the shield) -> Greedy HP 80
+      why: ATTACK: the most damage possible with 11 coins
+  Heuristic plays Rare Shield: +25 shield (now 55)
+      why: FORTIFY: shield up to 50, the opponent could deal 50 damage next turn
+  Heuristic ends the turn.
+  Heuristic    HP #################### 100/100   Shield  55   Coins   2
+  Greedy       HP ################....  80/100   Shield  20   Coins   1
+
+-- Round 8 of 50: Greedy's turn --  (+10 coins)
+  Greedy plays Common Shield: +10 shield (now 30)
+      why: GREEDY: the card with the most useful points per coin
+  Greedy plays Rare Heal: +20 HP (now 100)
+      why: GREEDY: the card with the most useful points per coin
+  Greedy ends the turn.
+  Heuristic    HP #################### 100/100   Shield  55   Coins   2
+  Greedy       HP #################### 100/100   Shield  30   Coins   2
+
+-- Round 8 of 50: Heuristic's turn --  (+10 coins)
+  Heuristic plays Rare Attack: 20 damage (20 blocked by the shield) -> Greedy HP 100
+      why: ATTACK: the most damage possible with 12 coins
+  Heuristic takes new cards (-3 coins)
+      why: REFRESH: nothing useful in hand
+  Heuristic ends the turn.
+  Heuristic    HP #################### 100/100   Shield  55   Coins   4
+  Greedy       HP #################### 100/100   Shield  10   Coins   2
+
+-- Round 9 of 50: Greedy's turn --  (+10 coins)
+  Greedy plays Rare Shield: +25 shield (now 35)
+      why: GREEDY: the card with the most useful points per coin
+  Greedy takes new cards (-3 coins)
+      why: REFRESH: nothing useful to play
+  Greedy plays Common Shield: +10 shield (now 45)
+      why: GREEDY: the card with the most useful points per coin
+  Greedy plays Common Attack: 10 damage (10 blocked by the shield) -> Heuristic HP 100
+      why: GREEDY: the card with the most useful points per coin
+  Greedy ends the turn.
+  Heuristic    HP #################### 100/100   Shield  45   Coins   4
+  Greedy       HP #################### 100/100   Shield  45   Coins   0
+
+-- Round 9 of 50: Heuristic's turn --  (+10 coins)
+  Heuristic plays Rare Attack: 20 damage (20 blocked by the shield) -> Greedy HP 100
+      why: ATTACK: the most damage possible with 14 coins
+  Heuristic takes new cards (-3 coins)
+      why: REFRESH: nothing useful in hand
+  Heuristic ends the turn.
+      why: SAVE: keeping the coins for the Epic Attack
+  Heuristic    HP #################### 100/100   Shield  45   Coins   6
+  Greedy       HP #################### 100/100   Shield  25   Coins   0
+
+-- Round 10 of 50: Greedy's turn --  (+10 coins)
+  Greedy plays Very Rare Shield: +45 shield (now 70)
+      why: GREEDY: the card with the most useful points per coin
+  Greedy plays Common Attack: 10 damage (10 blocked by the shield) -> Heuristic HP 100
+      why: GREEDY: the card with the most useful points per coin
+  Greedy ends the turn.
+  Heuristic    HP #################### 100/100   Shield  35   Coins   6
+  Greedy       HP #################### 100/100   Shield  70   Coins   0
+
+-- Round 10 of 50: Heuristic's turn --  (+10 coins)
+  Heuristic plays Epic Attack: 55 damage (55 blocked by the shield) -> Greedy HP 100
+      why: ATTACK: the most damage possible with 16 coins
+  Heuristic ends the turn.
+      why: SAVE: keeping the coins for the Very Rare Attack
+  Heuristic    HP #################### 100/100   Shield  35   Coins   4
+  Greedy       HP #################### 100/100   Shield  15   Coins   0
+
+-- Round 11 of 50: Greedy's turn --  (+10 coins)
+  Greedy plays Rare Attack: 20 damage (20 blocked by the shield) -> Heuristic HP 100
+      why: GREEDY: the card with the most useful points per coin
+  Greedy plays Common Attack: 10 damage (10 blocked by the shield) -> Heuristic HP 100
+      why: GREEDY: the card with the most useful points per coin
+  Greedy ends the turn.
+  Heuristic    HP #################### 100/100   Shield   5   Coins   4
+  Greedy       HP #################### 100/100   Shield  15   Coins   2
+
+-- Round 11 of 50: Heuristic's turn --  (+10 coins)
+  Heuristic plays Very Rare Attack: 35 damage (15 blocked by the shield) -> Greedy HP 80
+      why: ATTACK: the most damage possible with 14 coins
+  Heuristic plays Rare Attack: 20 damage -> Greedy HP 60
+      why: ATTACK: the most damage possible with 6 coins
+  Heuristic ends the turn.
+  Heuristic    HP #################### 100/100   Shield   5   Coins   1
+  Greedy       HP ############........  60/100   Shield   0   Coins   2
+
+-- Round 12 of 50: Greedy's turn --  (+10 coins)
+  Greedy plays Common Attack: 10 damage (5 blocked by the shield) -> Heuristic HP 95
+      why: GREEDY: the card with the most useful points per coin
+  Greedy plays Common Attack: 10 damage -> Heuristic HP 85
+      why: GREEDY: the card with the most useful points per coin
+  Greedy plays Common Heal: +10 HP (now 70)
+      why: GREEDY: the card with the most useful points per coin
+  Greedy ends the turn.
+  Heuristic    HP #################...  85/100   Shield   0   Coins   1
+  Greedy       HP ##############......  70/100   Shield   0   Coins   2
+
+-- Round 12 of 50: Heuristic's turn --  (+10 coins)
+  Heuristic plays Common Attack: 10 damage -> Greedy HP 60
+      why: ATTACK: the most damage possible with 11 coins
+  Heuristic plays Common Attack: 10 damage -> Greedy HP 50
+      why: ATTACK: the most damage possible with 8 coins
+  Heuristic ends the turn.
+  Heuristic    HP #################...  85/100   Shield   0   Coins   5
+  Greedy       HP ##########..........  50/100   Shield   0   Coins   2
+
+-- Round 13 of 50: Greedy's turn --  (+10 coins)
+  Greedy plays Common Shield: +10 shield (now 10)
+      why: GREEDY: the card with the most useful points per coin
+  Greedy plays Common Attack: 10 damage -> Heuristic HP 75
+      why: GREEDY: the card with the most useful points per coin
+  Greedy plays Common Attack: 10 damage -> Heuristic HP 65
+      why: GREEDY: the card with the most useful points per coin
+  Greedy ends the turn.
+  Heuristic    HP #############.......  65/100   Shield   0   Coins   5
+  Greedy       HP ##########..........  50/100   Shield  10   Coins   4
+
+-- Round 13 of 50: Heuristic's turn --  (+10 coins)
+  Heuristic plays Rare Heal: +20 HP (now 85)
+      why: SURVIVE: the opponent could deal 63 damage next turn, 8 more protection needed
+  Heuristic plays Rare Attack: 20 damage (10 blocked by the shield) -> Greedy HP 40
+      why: ATTACK: the most damage possible with 8 coins
+  Heuristic plays Common Attack: 10 damage -> Greedy HP 30
+      why: ATTACK: the most damage possible with 3 coins
+  Heuristic ends the turn.
+  Heuristic    HP #################...  85/100   Shield   0   Coins   0
+  Greedy       HP ######..............  30/100   Shield   0   Coins   4
+
+-- Round 14 of 50: Greedy's turn --  (+10 coins)
+  Greedy plays Epic Attack: 55 damage -> Heuristic HP 30
+      why: GREEDY: the card with the most useful points per coin
+  Greedy ends the turn.
+  Heuristic    HP ######..............  30/100   Shield   0   Coins   0
+  Greedy       HP ######..............  30/100   Shield   0   Coins   2
+
+-- Round 14 of 50: Heuristic's turn --  (+10 coins)
+  Heuristic plays Very Rare Attack: 30 damage -> Greedy HP 0
+      why: LETHAL: this attack kills the opponent
+
+======== HEURISTIC WINS (knockout) ========
+  Final HP: Heuristic 30 | Greedy 0 | rounds played: 14
